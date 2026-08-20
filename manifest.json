@@ -1,0 +1,10 @@
+{
+	"id": "zotero-obsidian-sync",
+	"name": "Zotero Sync",
+	"version": "0.1.0",
+	"minAppVersion": "1.4.0",
+	"description": "Create and keep Obsidian notes in sync with Zotero items (metadata + notes) via Better BibTeX citekeys.",
+	"author": "you",
+	"authorUrl": "",
+	"isDesktopOnly": true
+}
