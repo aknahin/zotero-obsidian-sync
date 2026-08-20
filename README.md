@@ -30,16 +30,16 @@ Each generated file looks like:
 
 ```markdown
 ---
-citekey: zhangCypressVLSIInspiredPCB2025
-title: "Cypress: A VLSI-Inspired PCB"
-itemType: conferencePaper
-date: 2025-03-01
-doi: 10.1234/xyz
+citekey: smithFasterGraphTraversal2024
+title: Faster Graph Traversal on Sparse Networks
+itemType: journalArticle
+date: 2024-06-01
+doi: 10.9999/example.123
 url: https://example.com/paper
-container: "Proc. Example Conf."
+container: "Journal of Example Systems"
 creators:
-  - X. Zhang
-  - J. Doe
+  - A. Smith
+  - B. Lee
 zotero-synced: "2026-08-20T23:40:00.000Z"
 ---
 
@@ -47,7 +47,7 @@ zotero-synced: "2026-08-20T23:40:00.000Z"
 ## Notes
 
 <!-- zotero-note:0 -->
-=="a highlighted quote"== [(Zhang et al., 2025, p. 31)](zotero://open-pdf/library/items/G6HJZN6N?page=31&annotation=V2K27YEJ)
+=="a highlighted quote"== [(Smith et al., 2024, p. 12)](zotero://open-pdf/library/items/ABCD1234?page=12&annotation=WXYZ5678)
 <!-- zotero-note:0:end -->
 
 Anything you type here, below a note's own content and above the `---`, is yours.

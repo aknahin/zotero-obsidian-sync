@@ -4,10 +4,10 @@ import { NormalizedItem } from "../src/zotero/types";
 
 function makeItem(overrides: Partial<NormalizedItem> = {}): NormalizedItem {
 	return {
-		citekey: "zhangCypressVLSIInspiredPCB2025",
+		citekey: "smithFasterGraphTraversal2024",
 		itemType: "conferencePaper",
-		title: "Cypress: A VLSI-Inspired PCB",
-		creators: ["X. Zhang", "J. Doe"],
+		title: "Faster Graph Traversal on Sparse Networks",
+		creators: ["A. Smith", "B. Lee"],
 		date: "2025-03-01",
 		doi: "10.1234/xyz",
 		url: "https://example.com/paper",
@@ -21,9 +21,9 @@ describe("buildFileContent", () => {
 	it("creates a fresh file with frontmatter, managed region, and a My notes scaffold", () => {
 		const content = buildFileContent(makeItem(), null, { scaffoldMyNotes: true });
 
-		expect(content).toContain('citekey: zhangCypressVLSIInspiredPCB2025');
-		expect(content).toContain('title: "Cypress: A VLSI-Inspired PCB"');
-		expect(content).toContain("- X. Zhang");
+		expect(content).toContain('citekey: smithFasterGraphTraversal2024');
+		expect(content).toContain("title: Faster Graph Traversal on Sparse Networks");
+		expect(content).toContain("- A. Smith");
 		expect(content).toContain("doi: 10.1234/xyz");
 		expect(content).toContain(SYNC_START);
 		expect(content).toContain(SYNC_END);

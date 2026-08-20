@@ -26,23 +26,23 @@ describe("noteHtmlToMarkdown", () => {
 	it("links a PDF citation span to the exact annotation via its preceding highlight span", () => {
 		const annotation = encodeURIComponent(
 			JSON.stringify({
-				attachmentURI: "http://zotero.org/users/11931461/items/G6HJZN6N",
-				annotationKey: "V2K27YEJ",
-				pageLabel: "31",
+				attachmentURI: "http://zotero.org/users/1000000/items/ABCD1234",
+				annotationKey: "WXYZ5678",
+				pageLabel: "12",
 			})
 		);
 		const html =
 			`<p><span class="highlight" data-annotation="${annotation}">` +
 			`<span style="background-color: #ffd400">"quoted text"</span></span> ` +
-			`<span class="citation" data-citation="ignored">(<span class="citation-item">Zhang et al., 2025, p. 31</span>)</span></p>`;
+			`<span class="citation" data-citation="ignored">(<span class="citation-item">Smith et al., 2024, p. 12</span>)</span></p>`;
 
 		expect(noteHtmlToMarkdown(html)).toBe(
-			'=="quoted text"== [(Zhang et al., 2025, p. 31)](zotero://open-pdf/library/items/G6HJZN6N?page=31&annotation=V2K27YEJ)'
+			'=="quoted text"== [(Smith et al., 2024, p. 12)](zotero://open-pdf/library/items/ABCD1234?page=12&annotation=WXYZ5678)'
 		);
 	});
 
 	it("leaves a citation span untouched when there's no adjacent annotation data", () => {
-		const html = '<p><span class="citation">(Zhang et al., 2025, p. 31)</span></p>';
-		expect(noteHtmlToMarkdown(html)).toBe("(Zhang et al., 2025, p. 31)");
+		const html = '<p><span class="citation">(Smith et al., 2024, p. 12)</span></p>';
+		expect(noteHtmlToMarkdown(html)).toBe("(Smith et al., 2024, p. 12)");
 	});
 });
