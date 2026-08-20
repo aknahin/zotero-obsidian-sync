@@ -1,12 +1,28 @@
-# Zotero Sync (for Obsidian)
+<div align="center">
 
-Search your [Zotero](https://www.zotero.org/) library by [Better BibTeX](https://retorque.re/zotero-better-bibtex/)
-citekey, title, or author right from Obsidian's command palette, and get a note for
-that item: Zotero metadata as file properties, and the item's Zotero notes kept in
-sync — highlighted text converted to Obsidian's `==highlight==` syntax, PDF citations
-turned into clickable links back to the exact page/annotation in Zotero. A background
-job keeps every tracked file up to date on an interval you control, and anything you
-write yourself — inside a note block or below it — is never overwritten.
+# Zotero Sync for Obsidian
+
+**Turn your Zotero library into living Obsidian notes.**
+
+Search Zotero from Obsidian's command palette, get a note per item with real
+frontmatter properties, and keep it in sync — highlights, citations, and all —
+without ever losing what you write yourself.
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Obsidian](https://img.shields.io/badge/Obsidian-%3E%3D1.4.0-7c3aed.svg)](https://obsidian.md)
+[![Better BibTeX](https://img.shields.io/badge/requires-Better%20BibTeX-orange.svg)](https://retorque.re/zotero-better-bibtex/)
+
+</div>
+
+---
+
+## ✨ Features
+
+- 🔎 **Fuzzy search** your entire Zotero library by citekey, title, or author — right from Obsidian.
+- 🗂️ **One note per item**, with title, authors, DOI, date, and more as real frontmatter properties (Properties view, Bases, Dataview — all just work).
+- 📝 **Notes stay in sync.** Highlighted text becomes `==highlight==`; citations on a highlighted PDF passage become clickable `zotero://` links that open Zotero to the exact page and annotation.
+- ✍️ **Your edits are safe.** Write inside a note block, add a whole extra note, or add a section below the sync region — resync never overwrites it.
+- 🔄 **Background sync** on an interval you choose, plus ribbon buttons for on-demand insert and force-sync.
 
 ## Requirements
 
@@ -26,7 +42,7 @@ write yourself — inside a note block or below it — is never overwritten.
 - Otherwise, tracked files refresh automatically every N minutes (default 5,
   configurable in settings, `0` disables auto-sync).
 
-Each generated file looks like:
+## What a synced note looks like
 
 ```markdown
 ---
@@ -60,12 +76,8 @@ Anything you type here, below a note's own content and above the `---`, is yours
 Anything you write below the sync markers is yours too — resync never touches it.
 ```
 
-- All metadata lives in frontmatter, so it works with Obsidian's Properties view,
-  Bases, Dataview, etc.
-- The citation link on a highlighted passage opens Zotero directly to that page and
-  annotation.
-- Files are matched back to Zotero items by the `citekey` frontmatter property, so
-  renaming or moving a file doesn't break syncing.
+Files are matched back to Zotero items by the `citekey` frontmatter property, so
+renaming or moving a file doesn't break syncing.
 
 ### What gets overwritten, and what doesn't
 
@@ -101,19 +113,6 @@ here on the next sync, citation links and all.
   Plain typed citations render as plain text.
 - Sync does a full refetch of every tracked item on each interval; fine for typical
   libraries, but not optimized for very large note collections.
-
-## Development
-
-```bash
-npm install
-npm run dev     # esbuild watch mode
-npm run build   # typecheck + production bundle -> main.js
-npm test        # vitest unit tests
-```
-
-For local testing, symlink (or copy) this folder's `manifest.json`, `main.js`, and
-`styles.css` into a test vault's `.obsidian/plugins/zotero-obsidian-sync/`, then
-enable the plugin from Obsidian's Community Plugins settings.
 
 ## License
 
