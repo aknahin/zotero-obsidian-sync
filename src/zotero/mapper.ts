@@ -23,6 +23,6 @@ export function normalizeItem(item: BBTSearchItem, notes: BBTNotesResult): Norma
 		doi: item.DOI ?? "",
 		url: item.URL ?? "",
 		containerTitle: item["container-title"] ?? "",
-		notes: noteList.map((n, index) => ({ index, html: n.note })),
+		notes: noteList.map((html, index) => ({ index, html })),
 	};
 }

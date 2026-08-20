@@ -22,9 +22,9 @@ describe("buildFileContent", () => {
 		const content = buildFileContent(makeItem(), null, { scaffoldMyNotes: true });
 
 		expect(content).toContain('citekey: zhangCypressVLSIInspiredPCB2025');
-		expect(content).toContain("# Cypress: A VLSI-Inspired PCB");
-		expect(content).toContain("**Creators:** X. Zhang, J. Doe");
-		expect(content).toContain("**DOI:** [10.1234/xyz](https://doi.org/10.1234/xyz)");
+		expect(content).toContain('title: "Cypress: A VLSI-Inspired PCB"');
+		expect(content).toContain("- X. Zhang");
+		expect(content).toContain("doi: 10.1234/xyz");
 		expect(content).toContain(SYNC_START);
 		expect(content).toContain(SYNC_END);
 		expect(content).toContain("## My notes");
@@ -47,7 +47,7 @@ describe("buildFileContent", () => {
 			{ scaffoldMyNotes: false }
 		);
 
-		expect(updated).toContain("# Updated Title");
+		expect(updated).toContain("title: Updated Title");
 		expect(updated).toContain("Some thoughts I wrote by hand.");
 	});
 
@@ -68,5 +68,54 @@ describe("buildFileContent", () => {
 		);
 		expect(updated).toContain("Changed");
 		expect(updated).not.toContain("Hello **world**");
+	});
+
+	it("preserves a whole note block the user typed directly into the Notes section on resync", () => {
+		const first = buildFileContent(makeItem(), null, { scaffoldMyNotes: false });
+		const withHandwrittenNote = first.replace(
+			"<!-- zotero-note:0:end -->\n\n---",
+			"<!-- zotero-note:0:end -->\n\n---\n\nMy own extra note, not from Zotero.\n\n---"
+		);
+
+		const updated = buildFileContent(makeItem(), withHandwrittenNote, { scaffoldMyNotes: false });
+
+		expect(updated).toContain("Hello **world**");
+		expect(updated).toContain("My own extra note, not from Zotero.");
+	});
+
+	it("preserves text the user appends inside a still-tracked Zotero note block", () => {
+		const first = buildFileContent(makeItem(), null, { scaffoldMyNotes: false });
+		const withAppendedText = first.replace(
+			"<!-- zotero-note:0:end -->\n\n---",
+			"<!-- zotero-note:0:end -->\n\ntest\n\n---"
+		);
+
+		// Simulate the Zotero-sourced content itself changing on this sync too.
+		const updated = buildFileContent(
+			makeItem({ notes: [{ index: 0, html: "<p>Hello <b>Obsidian</b></p>" }] }),
+			withAppendedText,
+			{ scaffoldMyNotes: false }
+		);
+
+		expect(updated).toContain("Hello **Obsidian**");
+		expect(updated).toContain("test");
+		expect(updated).not.toContain("Hello **world**");
+	});
+
+	it("keeps a note whose Zotero index disappears (e.g. deleted upstream) instead of dropping it", () => {
+		const twoNotes = makeItem({
+			notes: [
+				{ index: 0, html: "<p>First</p>" },
+				{ index: 1, html: "<p>Second</p>" },
+			],
+		});
+		const first = buildFileContent(twoNotes, null, { scaffoldMyNotes: false });
+
+		// Zotero now only reports one note (index 1 is gone).
+		const oneNote = makeItem({ notes: [{ index: 0, html: "<p>First</p>" }] });
+		const updated = buildFileContent(oneNote, first, { scaffoldMyNotes: false });
+
+		expect(updated).toContain("First");
+		expect(updated).toContain("Second");
 	});
 });

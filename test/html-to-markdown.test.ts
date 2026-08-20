@@ -22,4 +22,27 @@ describe("noteHtmlToMarkdown", () => {
 	it("returns an empty string for empty input", () => {
 		expect(noteHtmlToMarkdown("")).toBe("");
 	});
+
+	it("links a PDF citation span to the exact annotation via its preceding highlight span", () => {
+		const annotation = encodeURIComponent(
+			JSON.stringify({
+				attachmentURI: "http://zotero.org/users/11931461/items/G6HJZN6N",
+				annotationKey: "V2K27YEJ",
+				pageLabel: "31",
+			})
+		);
+		const html =
+			`<p><span class="highlight" data-annotation="${annotation}">` +
+			`<span style="background-color: #ffd400">"quoted text"</span></span> ` +
+			`<span class="citation" data-citation="ignored">(<span class="citation-item">Zhang et al., 2025, p. 31</span>)</span></p>`;
+
+		expect(noteHtmlToMarkdown(html)).toBe(
+			'=="quoted text"== [(Zhang et al., 2025, p. 31)](zotero://open-pdf/library/items/G6HJZN6N?page=31&annotation=V2K27YEJ)'
+		);
+	});
+
+	it("leaves a citation span untouched when there's no adjacent annotation data", () => {
+		const html = '<p><span class="citation">(Zhang et al., 2025, p. 31)</span></p>';
+		expect(noteHtmlToMarkdown(html)).toBe("(Zhang et al., 2025, p. 31)");
+	});
 });

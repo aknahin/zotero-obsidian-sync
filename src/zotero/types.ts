@@ -25,8 +25,8 @@ export interface BBTSearchItem {
 	citekey: string;
 }
 
-/** item.notes(citekeys) result: citekey -> notes[] */
-export type BBTNotesResult = Record<string, { note: string }[]>;
+/** item.notes(citekeys) result: citekey -> array of raw note HTML strings. */
+export type BBTNotesResult = Record<string, string[]>;
 
 /** Normalized shape the rest of the plugin works with. */
 export interface NormalizedNote {

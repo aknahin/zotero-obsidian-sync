@@ -20,18 +20,17 @@ export default class ZoteroSyncPlugin extends Plugin {
 		this.addCommand({
 			id: "zotero-sync-insert-item",
 			name: "Insert/Open item",
-			callback: () => new ItemSearchModal(this.app, this.bbt, this.sync).open(),
+			callback: () => this.openInsertItemModal(),
 		});
 
 		this.addCommand({
 			id: "zotero-sync-now",
 			name: "Sync all items now",
-			callback: async () => {
-				new Notice("Zotero sync: starting...");
-				const { updated } = await this.sync.syncAll();
-				new Notice(`Zotero sync: ${updated} file(s) updated.`);
-			},
+			callback: () => this.forceSync(),
 		});
+
+		this.addRibbonIcon("file-plus", "Zotero: Insert/Open item", () => this.openInsertItemModal());
+		this.addRibbonIcon("refresh-cw", "Zotero: Force sync all items", () => this.forceSync());
 
 		this.addSettingTab(new ZoteroSyncSettingTab(this.app, this));
 
@@ -43,6 +42,16 @@ export default class ZoteroSyncPlugin extends Plugin {
 			window.clearInterval(this.intervalId);
 			this.intervalId = null;
 		}
+	}
+
+	openInsertItemModal(): void {
+		new ItemSearchModal(this.app, this.bbt, this.sync).open();
+	}
+
+	async forceSync(): Promise<void> {
+		new Notice("Zotero sync: starting...");
+		const { updated } = await this.sync.syncAll();
+		new Notice(`Zotero sync: ${updated} file(s) updated.`);
 	}
 
 	async loadSettings(): Promise<void> {

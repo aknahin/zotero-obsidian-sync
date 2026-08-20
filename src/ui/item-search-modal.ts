@@ -15,6 +15,7 @@ export class ItemSearchModal extends SuggestModal<BBTSearchItem> {
 			return await this.bbt.search(query);
 		} catch (e) {
 			console.error("Zotero search failed:", e);
+			new Notice(`Zotero search failed: ${(e as Error).message}`);
 			return [];
 		}
 	}

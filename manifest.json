@@ -4,7 +4,7 @@
 	"version": "0.1.0",
 	"minAppVersion": "1.4.0",
 	"description": "Create and keep Obsidian notes in sync with Zotero items (metadata + notes) via Better BibTeX citekeys.",
-	"author": "you",
-	"authorUrl": "",
+	"author": "aknahin",
+	"authorUrl": "https://github.com/aknahin",
 	"isDesktopOnly": true
 }

@@ -9,17 +9,42 @@ import { BBTNotesResult, BBTSearchItem } from "./types";
  * https://retorque.re/zotero-better-bibtex/exporting/json-rpc/
  */
 export class BBTClient {
+	// Zotero's embedded HTTP server doesn't handle overlapping requests well:
+	// if a second request lands while the first is still being served (e.g.
+	// the search modal firing one request per keystroke), one of them can
+	// come back as net::ERR_EMPTY_RESPONSE. Serialize all calls through this
+	// chain so only one is ever in flight, mirroring the approach the
+	// obsidian-zotero-desktop-connector plugin uses for the same endpoint.
+	private queue: Promise<unknown> = Promise.resolve();
+
 	constructor(private baseUrl: string) {}
 
 	private get rpcUrl(): string {
 		return `${this.baseUrl.replace(/\/+$/, "")}/better-bibtex/json-rpc`;
 	}
 
+	private enqueue<T>(task: () => Promise<T>): Promise<T> {
+		const run = this.queue.then(task, task);
+		// Swallow rejections here so one failed call doesn't wedge the queue;
+		// the real error still propagates to the caller via `run`.
+		this.queue = run.catch(() => undefined);
+		return run;
+	}
+
 	private async call<T>(method: string, params: unknown[]): Promise<T> {
-		const res = await requestUrl({
+		return this.enqueue(() => this.doCall<T>(method, params));
+	}
+
+	private async doCall<T>(method: string, params: unknown[]): Promise<T> {
+		const request = {
 			url: this.rpcUrl,
 			method: "POST",
-			contentType: "application/json",
+			headers: {
+				"Content-Type": "application/json",
+				"User-Agent": "obsidian/zotero-obsidian-sync",
+				Accept: "application/json",
+				Connection: "keep-alive",
+			},
 			body: JSON.stringify({
 				jsonrpc: "2.0",
 				method,
@@ -27,7 +52,16 @@ export class BBTClient {
 				id: Date.now(),
 			}),
 			throw: false,
-		});
+		} as const;
+
+		let res;
+		try {
+			res = await requestUrl(request);
+		} catch (e) {
+			// Retry once - a stale/raced connection can surface as a thrown
+			// network error (e.g. ERR_EMPTY_RESPONSE) rather than an HTTP status.
+			res = await requestUrl(request);
+		}
 
 		if (res.status >= 400) {
 			throw new Error(

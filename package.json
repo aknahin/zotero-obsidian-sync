@@ -8,9 +8,13 @@
 		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
 		"test": "vitest run"
 	},
-	"keywords": [],
-	"author": "",
+	"keywords": ["obsidian", "zotero", "better-bibtex", "citations", "notes"],
+	"author": "aknahin",
 	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/aknahin/zotero-obsidian-sync.git"
+	},
 	"devDependencies": {
 		"@types/node": "^20.11.0",
 		"@types/turndown": "^5.0.6",

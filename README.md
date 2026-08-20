@@ -1,10 +1,12 @@
 # Zotero Sync (for Obsidian)
 
-Search your Zotero library by Better BibTeX citekey, title, or author from Obsidian's
-command palette and get a dedicated note for that item — Zotero metadata as file
-properties, a readable header (title/creators/DOI/URL), and the item's Zotero notes
-synced in, with highlighted text converted to Obsidian's `==highlight==` syntax.
-A background job keeps every such file up to date on an interval you control.
+Search your [Zotero](https://www.zotero.org/) library by [Better BibTeX](https://retorque.re/zotero-better-bibtex/)
+citekey, title, or author right from Obsidian's command palette, and get a note for
+that item: Zotero metadata as file properties, and the item's Zotero notes kept in
+sync — highlighted text converted to Obsidian's `==highlight==` syntax, PDF citations
+turned into clickable links back to the exact page/annotation in Zotero. A background
+job keeps every tracked file up to date on an interval you control, and anything you
+write yourself — inside a note block or below it — is never overwritten.
 
 ## Requirements
 
@@ -16,13 +18,13 @@ A background job keeps every such file up to date on an interval you control.
 
 ## Usage
 
-- **Command: "Zotero Sync: Insert/Open item"** — opens a fuzzy search over your
-  Zotero library. Pick an item and its file is created (or opened, if it already
-  exists) at `<notes folder>/<citekey>.md`.
-- **Command: "Zotero Sync: Sync all items now"** — manually refresh every tracked
-  file immediately.
+- **Ribbon icon (file-plus) / command "Insert/Open item"** — opens a fuzzy search
+  over your Zotero library. Pick an item and its file is created (or opened, if it
+  already exists) at `<notes folder>/<citekey>.md`.
+- **Ribbon icon (refresh) / command "Sync all items now"** — manually refresh every
+  tracked file immediately.
 - Otherwise, tracked files refresh automatically every N minutes (default 5,
-  configurable in settings, 0 disables auto-sync).
+  configurable in settings, `0` disables auto-sync).
 
 Each generated file looks like:
 
@@ -42,35 +44,61 @@ zotero-synced: "2026-08-20T23:40:00.000Z"
 ---
 
 <!-- zotero-sync:start -->
-# Cypress: A VLSI-Inspired PCB
-
-**Creators:** X. Zhang, J. Doe
-**DOI:** [10.1234/xyz](https://doi.org/10.1234/xyz)
-**URL:** https://example.com/paper
-
 ## Notes
 
-### Note 1
-Body of your Zotero note, with ==highlighted text== preserved.
+<!-- zotero-note:0 -->
+=="a highlighted quote"== [(Zhang et al., 2025, p. 31)](zotero://open-pdf/library/items/G6HJZN6N?page=31&annotation=V2K27YEJ)
+<!-- zotero-note:0:end -->
+
+Anything you type here, below a note's own content and above the `---`, is yours.
+
+---
 <!-- zotero-sync:end -->
 
 ## My notes
 
-Anything you write below the sync markers is yours — resync never touches it.
+Anything you write below the sync markers is yours too — resync never touches it.
 ```
 
-Everything between `<!-- zotero-sync:start -->` and `<!-- zotero-sync:end -->` (plus
-the frontmatter) is regenerated from Zotero on every sync. Everything after the end
-marker is left completely untouched, so you can freely add your own commentary below
-it. Files are matched back to Zotero items by the `citekey` frontmatter property, so
-renaming or moving a file doesn't break syncing.
+- All metadata lives in frontmatter, so it works with Obsidian's Properties view,
+  Bases, Dataview, etc.
+- The citation link on a highlighted passage opens Zotero directly to that page and
+  annotation.
+- Files are matched back to Zotero items by the `citekey` frontmatter property, so
+  renaming or moving a file doesn't break syncing.
+
+### What gets overwritten, and what doesn't
+
+Everything between `<!-- zotero-sync:start -->` and `<!-- zotero-sync:end -->` is
+regenerated from Zotero on every sync — except:
+
+- Text you add **inside** a note block, below its `<!-- zotero-note:N:end -->`
+  marker and above the closing `---`, is read back and kept.
+- A whole block with no Zotero marker (something you typed directly into the Notes
+  section), or one whose Zotero note no longer exists (removed/reordered upstream),
+  is preserved as-is rather than deleted.
+- Everything after the closing `<!-- zotero-sync:end -->` (e.g. a `## My notes`
+  section) is left completely untouched.
+
+Sync is pull-only: edits made in Obsidian aren't written back to Zotero. Zotero's
+local HTTP server only supports reads, and writing through Zotero's cloud API
+requires that library to be actively syncing to zotero.org — not assumed here.
+
+## Automatically turning highlights into notes
+
+This plugin syncs whatever notes already exist on a Zotero item — it doesn't create
+them from your PDF highlights. Pair it with
+**[AnnoSync](https://github.com/aknahin/AnnoSync)** to have Zotero PDF
+highlights/annotations turned into notes automatically; those notes then show up
+here on the next sync, citation links and all.
 
 ## Known limitations
 
-- Only standalone/child notes are synced (not PDF annotations/highlights made in
-  Zotero's PDF reader).
 - Zotero highlight *colors* aren't preserved — Obsidian's core highlight syntax only
   supports one style, so all highlight colors collapse to `==text==`.
+- The citation deep-link only appears when Zotero's note HTML carries the
+  highlight's annotation metadata (the normal case for "Add to note" from a PDF).
+  Plain typed citations render as plain text.
 - Sync does a full refetch of every tracked item on each interval; fine for typical
   libraries, but not optimized for very large note collections.
 
@@ -86,3 +114,7 @@ npm test        # vitest unit tests
 For local testing, symlink (or copy) this folder's `manifest.json`, `main.js`, and
 `styles.css` into a test vault's `.obsidian/plugins/zotero-obsidian-sync/`, then
 enable the plugin from Obsidian's Community Plugins settings.
+
+## License
+
+[MIT](LICENSE)
